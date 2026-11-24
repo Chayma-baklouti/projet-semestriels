@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homy</title>
+<link rel="icon" href="{{ url_for('static', filename='Homy.jpeg') }}" type="image/jpeg">
+<link rel="stylesheet" href="{{ url_for('static', filename='css.css') }}">
+<script src="{{ url_for('static', filename='index.js') }}" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside id="barre">
+    <div class="brand">
+<img id="icon" src="{{ url_for('static', filename='Homy.jpeg') }}" alt="Logo Homy">      <div><b>Homy</b><small>Votre maison, en discutant</small></div>
+    </div>
+    <button id="nouveau">+ Nouvelle conversation</button>
+    <p class="titre-liste">Historique</p>
+    <ul id="liste"></ul>
+  </aside>
+  <main>
+    <header>
+      <button id="menu" aria-label="Ouvrir l’historique">☰</button>
+      <b>Homy</b>
+    </header>
+    <div id="messages" aria-live="polite"></div>
+    <div id="zone">
+      <input id="input" placeholder="Écrivez à Homy…" autocomplete="off" aria-label="Message" autofocus>
+      <button id="envoyer">Envoyer</button>
+    </div>
+  </main>
+</div>
+</body>
+</html>
