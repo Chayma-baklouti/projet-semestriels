@@ -60,14 +60,86 @@ function afficher() {
   if (!c || c.messages.length === 0) accueil();
   else c.messages.forEach(m => bulle(m.texte, m.role));
 }
+// ===== Voix =====
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const micro = e("micro"), langue = e("langue"), voixBtn = e("voix");
+let reco = null, ecoute = false, vocal = false, voixActive = true;
+try { voixActive = localStorage.getItem("homy_voix") !== "0"; } catch (_) {}
+voixBtn.textContent = voixActive ? "🔊" : "🔇";
+
+if (SR) {
+  reco = new SR();
+  reco.interimResults = true;
+  reco.continuous = false;
+  reco.onstart = () => { ecoute = true; micro.classList.add("ecoute"); };
+  reco.onend   = () => { ecoute = false; micro.classList.remove("ecoute"); };
+  reco.onresult = ev => {
+    let txt = "", final = false;
+    for (const r of ev.results) { txt += r[0].transcript; if (r.isFinal) final = true; }
+    input.value = txt;                       // affiche la transcription en direct
+    if (final) { vocal = true; envoyer(); }  // envoi automatique
+  };
+  reco.onerror = ev => {
+    if (ev.error === "not-allowed") alert("Autorisez le micro dans le navigateur.");
+  };
+} else {
+  micro.disabled = true;
+  micro.title = "Reconnaissance vocale non supportée (utilisez Chrome, Edge ou Safari)";
+}
+
+micro.onclick = () => {
+  if (!reco) return;
+  if (audioCourant) { audioCourant.pause(); audioCourant = null; }
+speechSynthesis.cancel();
+  if (ecoute) { reco.stop(); return; }
+  reco.lang = langue.value;
+  reco.start();
+};
+
+voixBtn.onclick = () => {
+  voixActive = !voixActive;
+  voixBtn.textContent = voixActive ? "🔊" : "🔇";
+  try { localStorage.setItem("homy_voix", voixActive ? "1" : "0"); } catch (_) {}
+  if (!voixActive) speechSynthesis.cancel();
+};
+let audioCourant = null;
+
+async function parler(texte) {
+  if (!voixActive) return;
+  if (audioCourant) { audioCourant.pause(); audioCourant = null; }
+  const propre = texte.replace(/[•«»]/g, "").replace(/\n+/g, ". ");
+  try {
+    const res = await fetch("/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: propre })
+    });
+    if (!res.ok) throw new Error("TTS " + res.status);
+    const url = URL.createObjectURL(await res.blob());
+    audioCourant = new Audio(url);
+    audioCourant.onended = () => URL.revokeObjectURL(url);
+    audioCourant.play();
+  } catch (err) {
+    console.error(err);
+    // repli : voix du navigateur
+    if ("speechSynthesis" in window) {
+      const u = new SpeechSynthesisUtterance(propre);
+      u.lang = langue.value;
+      speechSynthesis.speak(u);
+    }
+  }
+}
+// ===== Envoi =====
 async function envoyer() {
   const texte = input.value.trim();
   if (!texte || bouton.disabled) return;
+  const parVoix = vocal; vocal = false;       // Homy ne parle que si on lui a parlé
   const c = chatCourant();
   if (c.messages.length === 0) {
     c.titre = texte.length > 32 ? texte.slice(0, 32) + "…" : texte;
     messagesEl.innerHTML = "";
   }
+  const history = c.messages.slice(-6);       // historique AVANT le nouveau message
   c.messages.push({ role: "user", texte }); sauver();
   bulle(texte, "user"); input.value = ""; bouton.disabled = true;
   listeEl.querySelector(".actif .ouvrir").textContent = c.titre;
@@ -77,22 +149,21 @@ async function envoyer() {
     const res = await fetch("/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: texte })
+      body: JSON.stringify({ message: texte, history })
     });
     const data = await res.json();
     reponse = data.reponse || "Je n’ai pas de réponse pour le moment.";
-  } catch (e) {
+  } catch (_) {
     reponse = "Le serveur ne répond pas.";
   }
   attente.textContent = reponse;
   c.messages.push({ role: "bot", texte: reponse }); sauver();
+  if (parVoix) parler(reponse);
   bouton.disabled = false; input.focus();
 }
-
+e("nouveau").onclick = () => { nouveau(); e("barre").classList.remove("ouvert"); };
 bouton.onclick = envoyer;
-input.addEventListener("keydown", e => { if (e.key === "Enter") envoyer(); });
-e("nouveau").onclick = () => { nouveau(); e("barre").classList.remove("ouvert"); input.focus(); };
+input.addEventListener("keydown", ev => { if (ev.key === "Enter") envoyer(); });
 e("menu").onclick = () => e("barre").classList.toggle("ouvert");
 
-if (chats.length) courant = chats[0].id;
-nouveau();
+if (chats.length) { courant = chats[0].id; afficher(); } else nouveau();

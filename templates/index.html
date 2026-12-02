@@ -19,12 +19,19 @@
     <ul id="liste"></ul>
   </aside>
   <main>
-    <header>
-      <button id="menu" aria-label="Ouvrir l’historique">☰</button>
-      <b>Homy</b>
-    </header>
+<header>
+  <button id="menu" aria-label="Ouvrir l’historique">☰</button>
+  <b>Homy</b>
+  <select id="langue" aria-label="Langue vocale">
+    <option value="fr-FR">FR</option>
+    <option value="ar-TN">عربي</option>
+    <option value="en-US">EN</option>
+  </select>
+  <button id="voix" aria-label="Réponses vocales">🔊</button>
+</header>
     <div id="messages" aria-live="polite"></div>
     <div id="zone">
+      <button id="micro" aria-label="Parler à Homy">🎤</button>
       <input id="input" placeholder="Écrivez à Homy…" autocomplete="off" aria-label="Message" autofocus>
       <button id="envoyer">Envoyer</button>
     </div>
