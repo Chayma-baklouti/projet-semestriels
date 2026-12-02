@@ -1,0 +1,6 @@
+flask
+gunicorn
+paho-mqtt
+edge-tts
+google-genai
+openai
