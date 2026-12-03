@@ -1,0 +1,5 @@
+
+#pour démarrer l'application  :
+docker compose up -d --build     # construit l'image et démarre
+docker compose logs -f homy      # doit afficher « MQTT connecté » et « abonné à chimou-home/# »
+#utiliser votre API token a partir du gemini lite

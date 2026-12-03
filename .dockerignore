@@ -1,0 +1,8 @@
+.git
+.env
+secrets.h
+__pycache__
+*.pyc
+*.ino
+*.mp3
+.venv
