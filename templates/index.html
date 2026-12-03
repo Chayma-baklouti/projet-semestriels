@@ -10,14 +10,17 @@
 </head>
 <body>
 <div class="app">
-  <aside id="barre">
-    <div class="brand">
-<img id="icon" src="{{ url_for('static', filename='Homy.jpeg') }}" alt="Logo Homy">      <div><b>Homy</b><small>Votre maison, en discutant</small></div>
-    </div>
-    <button id="nouveau">+ Nouvelle conversation</button>
-    <p class="titre-liste">Historique</p>
-    <ul id="liste"></ul>
-  </aside>
+<aside id="barre">
+  <div class="brand">
+    <img id="icon" src="{{ url_for('static', filename='Homy.jpeg') }}" alt="Logo Homy">
+    <div><b>Homy</b><small>Votre maison, en discutant</small></div>
+    <button id="fermer" aria-label="Fermer l’historique">✕</button>
+  </div>
+  <button id="nouveau">+ Nouvelle conversation</button>
+  <p class="titre-liste">Historique</p>
+  <ul id="liste"></ul>
+</aside>
+<div id="fond"></div>
   <main>
 <header>
   <button id="menu" aria-label="Ouvrir l’historique">☰</button>

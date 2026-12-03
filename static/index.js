@@ -167,3 +167,9 @@ input.addEventListener("keydown", ev => { if (ev.key === "Enter") envoyer(); });
 e("menu").onclick = () => e("barre").classList.toggle("ouvert");
 
 if (chats.length) { courant = chats[0].id; afficher(); } else nouveau();
+const barre = e("barre");
+const fermerMenu = () => barre.classList.remove("ouvert");
+e("menu").onclick = () => barre.classList.toggle("ouvert");
+e("fermer").onclick = fermerMenu;
+e("fond").onclick = fermerMenu;
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") fermerMenu(); });

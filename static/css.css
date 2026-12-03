@@ -72,3 +72,14 @@ header select, header button#voix { margin-left: auto; }
 header{display:flex}
 #menu{display:none}
 @media (max-width:760px){ #menu{display:inline-block} }
+<aside id="barre">
+  <div class="brand">
+    <img id="icon" src="{{ url_for('static', filename='Homy.jpeg') }}" alt="Logo Homy">
+    <div><b>Homy</b><small>Votre maison, en discutant</small></div>
+    <button id="fermer" aria-label="Fermer l’historique">✕</button>
+  </div>
+  <button id="nouveau">+ Nouvelle conversation</button>
+  <p class="titre-liste">Historique</p>
+  <ul id="liste"></ul>
+</aside>
+<div id="fond"></div>
