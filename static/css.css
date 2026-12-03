@@ -20,9 +20,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-app
 /* Barre latérale */
 aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px;gap:14px;min-height:0}
 .brand{display:flex;align-items:center;gap:10px}
-.brand svg{width:40px;height:40px;flex:none}
 .brand b{font-size:1.45rem;letter-spacing:.2px}
 .brand small{display:block;color:var(--mute);font-size:.78rem;line-height:1.1}
+.brand img{width:40px;height:40px;flex:none;border-radius:10px;object-fit:cover}
 button{font:inherit;cursor:pointer}
 #nouveau{background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:10px 12px;font-weight:600}
 #nouveau:hover{filter:brightness(1.08)}
@@ -35,17 +35,22 @@ button{font:inherit;cursor:pointer}
 #liste li:hover .suppr,#liste li.actif .suppr,#liste .suppr:focus-visible{visibility:visible}
 #liste .suppr:hover{color:#c0392b}
 .vide{color:var(--mute);font-size:.9rem;padding:6px 10px}
-.brand img{width:40px;height:40px;flex:none;border-radius:10px;object-fit:cover}
+
+/* Fermeture du menu (mobile) */
+#fermer{display:none;margin-left:auto;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 10px}
+#fond{display:none}
+
 /* Zone de discussion */
 main{display:flex;flex-direction:column;background:var(--panel);min-height:0}
-header{display:none;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
 header button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 10px}
+header select,header button#voix{margin-left:auto}
+#menu{display:none}
 #messages{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:10px}
 .msg{padding:10px 14px;border-radius:14px;max-width:78%;white-space:pre-wrap;overflow-wrap:anywhere}
 .user{background:var(--brand);color:var(--brand-ink);align-self:flex-end;border-bottom-right-radius:4px}
 .bot{background:var(--bot);align-self:flex-start;border-bottom-left-radius:4px}
 .accueil{margin:auto;text-align:center;max-width:380px;color:var(--mute)}
-.accueil svg{width:72px;height:72px}
 .accueil h2{color:var(--ink);margin:10px 0 4px}
 .accueil img{width:72px;height:72px;border-radius:16px;object-fit:cover}
 .suggestions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
@@ -57,29 +62,21 @@ header button{background:none;border:1px solid var(--line);color:var(--ink);bord
 #zone button:disabled{opacity:.5;cursor:wait}
 button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 
+/* Micro */
+#micro{border-radius:50%;width:44px;height:44px;padding:0}
+#micro.ecoute{background:#e53935;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(229,57,53,.2)}}
+
+/* Téléphone */
 @media (max-width:760px){
-  .app{grid-template-columns:1fr}
+  .app{grid-template-columns:1fr;height:100dvh}
   aside{position:fixed;inset:0 25% 0 0;z-index:5;transform:translateX(-100%);transition:transform .2s}
   aside.ouvert{transform:none}
-  header{display:flex}
+  #menu{display:inline-block}
+  #fermer{display:block}
+  #fond{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:4;
+        opacity:0;pointer-events:none;transition:opacity .2s}
+  aside.ouvert ~ #fond{opacity:1;pointer-events:auto}
   .msg{max-width:90%}
 }
-@media (prefers-reduced-motion:reduce){aside{transition:none}}
-#micro { border-radius: 50%; width: 44px; height: 44px; }
-#micro.ecoute { background: #e53935; color: #fff; animation: pulse 1s infinite; }
-@keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(229,57,53,.2); } }
-header select, header button#voix { margin-left: auto; }
-header{display:flex}
-#menu{display:none}
-@media (max-width:760px){ #menu{display:inline-block} }
-<aside id="barre">
-  <div class="brand">
-    <img id="icon" src="{{ url_for('static', filename='Homy.jpeg') }}" alt="Logo Homy">
-    <div><b>Homy</b><small>Votre maison, en discutant</small></div>
-    <button id="fermer" aria-label="Fermer l’historique">✕</button>
-  </div>
-  <button id="nouveau">+ Nouvelle conversation</button>
-  <p class="titre-liste">Historique</p>
-  <ul id="liste"></ul>
-</aside>
-<div id="fond"></div>
+@media (prefers-reduced-motion:reduce){aside,#fond{transition:none}}

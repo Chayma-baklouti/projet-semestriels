@@ -100,8 +100,7 @@ voixBtn.onclick = () => {
   voixActive = !voixActive;
   voixBtn.textContent = voixActive ? "🔊" : "🔇";
   try { localStorage.setItem("homy_voix", voixActive ? "1" : "0"); } catch (_) {}
-  if (!voixActive) speechSynthesis.cancel();
-};
+if (!voixActive) { if (audioCourant) { audioCourant.pause(); audioCourant = null; } speechSynthesis.cancel(); }};
 let audioCourant = null;
 
 async function parler(texte) {
@@ -164,8 +163,6 @@ async function envoyer() {
 e("nouveau").onclick = () => { nouveau(); e("barre").classList.remove("ouvert"); };
 bouton.onclick = envoyer;
 input.addEventListener("keydown", ev => { if (ev.key === "Enter") envoyer(); });
-e("menu").onclick = () => e("barre").classList.toggle("ouvert");
-
 if (chats.length) { courant = chats[0].id; afficher(); } else nouveau();
 const barre = e("barre");
 const fermerMenu = () => barre.classList.remove("ouvert");
